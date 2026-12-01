@@ -272,7 +272,8 @@ download_artifact() {
   validate_response_code "$response_code" "$temp_file" "$artifact"
   content_length="$content_length" artifact="$artifact" temp_file="$temp_file" validate_file_length
 
-  echo "url=$artifact" >> "$GITHUB_OUTPUT"
+  safe_artifact=$(printf '%s' "$artifact" | tr -d '\n\r')
+  echo "url=$safe_artifact" >> "$GITHUB_OUTPUT"
 }
 
 select_file() {
@@ -362,7 +363,8 @@ maybe_extract_artifact() {
   if [ -n "$destination" ] && [ -f "$destination" ]; then
     chmod +x "$destination"
     if [ -n "$add_to_path" ]; then
-      safe_path=$(realpath "$(dirname "$destination")" | tr -d '\n\r')
+      raw_path=$(realpath "$(dirname "$destination")")
+      safe_path=$(printf '%s' "$raw_path" | tr -d '\n\r')
       printf '%s\n' "$safe_path" >> "$GITHUB_PATH"
     fi
   fi
